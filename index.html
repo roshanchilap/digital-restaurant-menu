@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fffaf3" />
+    <meta
+      name="description"
+      content="Explore our menu and order fresh, delicious Maharashtrian food directly through WhatsApp."
+    />
+    <title>Patil Misal Counter | Digital Menu</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom styles -->
+    <style>
+      body {
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: #fffaf3;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .food-card {
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .food-card:active {
+        transform: scale(0.985);
+      }
+
+      .category-btn {
+        white-space: nowrap;
+        transition: all 0.2s ease;
+      }
+
+      .category-btn.active {
+        background: #ea580c;
+        color: white;
+        border-color: #ea580c;
+      }
+
+      .quantity-btn {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 20px;
+        font-weight: 600;
+        background: #fff1e6;
+        color: #ea580c;
+      }
+
+      .quantity-btn:active {
+        background: #fed7aa;
+      }
+
+      .bottom-bar {
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+
+      .success-toast {
+        animation: slideUp 0.3s ease;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 150px;
+      }
+    </style>
+  </head>
+
+  <body class="text-gray-800">
+    <!-- ==========================================
+       STICKY RESTAURANT HEADER
+  =========================================== -->
+    <header class="sticky top-0 z-40 bg-white shadow-sm">
+      <div
+        class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <div>
+          <div class="flex items-center gap-2">
+            <div
+              class="w-11 h-11 bg-orange-100 rounded-xl flex items-center justify-center text-2xl"
+            >
+              🍲
+            </div>
+
+            <div>
+              <h1
+                id="restaurantName"
+                class="text-lg font-extrabold text-gray-900 leading-tight"
+              >
+                Patil Misal Counter
+              </h1>
+              <p class="text-xs text-gray-500 mt-1">
+                Authentic Maharashtrian Taste
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-right">
+          <div
+            class="flex items-center justify-end gap-1 text-green-600 text-xs font-semibold"
+          >
+            <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+            Open Now
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Freshly prepared</p>
+        </div>
+      </div>
+
+      <!-- Table Number -->
+      <div class="border-t border-gray-100 bg-orange-50">
+        <div
+          class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🪑</span>
+            <div>
+              <p class="text-xs text-gray-500">Your Table</p>
+              <p id="tableStatus" class="font-bold text-sm">
+                Enter table number
+              </p>
+            </div>
+          </div>
+
+          <div id="tableInputContainer">
+            <input
+              type="number"
+              id="tableNumber"
+              min="1"
+              max="999"
+              placeholder="Table No."
+              class="w-28 px-3 py-2 rounded-lg border border-orange-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400"
+              aria-label="Enter table number"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5 pb-36">
+      <!-- Welcome Banner -->
+      <section
+        class="rounded-2xl overflow-hidden bg-gradient-to-r from-orange-600 to-red-500 text-white p-5 mb-6"
+      >
+        <p class="text-orange-100 text-sm font-medium mb-2">
+          ❤️ Made with love, served with taste
+        </p>
+
+        <h2 class="text-2xl font-extrabold leading-tight">
+          Good Food.<br />
+          Great Mood!
+        </h2>
+
+        <p class="text-sm text-orange-100 mt-2">
+          Enjoy the authentic taste of Maharashtra.
+        </p>
+
+        <div class="mt-4 flex gap-2 text-xs font-semibold">
+          <span class="bg-white/20 px-3 py-1.5 rounded-full"
+            >🌶️ Spicy & Delicious</span
+          >
+          <span class="bg-white/20 px-3 py-1.5 rounded-full"
+            >🍛 Fresh Food</span
+          >
+        </div>
+      </section>
+
+      <!-- Search -->
+      <section class="mb-5">
+        <div class="relative">
+          <span class="absolute left-4 top-3.5 text-gray-400">🔍</span>
+
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search your favourite food..."
+            class="w-full bg-white border border-gray-200 rounded-xl py-3 pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+          />
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="mb-6">
+        <div
+          id="categoryContainer"
+          class="flex gap-2 overflow-x-auto pb-2"
+          style="scrollbar-width: none"
+        ></div>
+      </section>
+
+      <!-- Menu Heading -->
+      <section class="mb-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold text-gray-900">Our Menu</h2>
+          <p class="text-xs text-gray-500 mt-1">Choose something delicious!</p>
+        </div>
+
+        <span
+          class="text-xs bg-orange-100 text-orange-700 px-3 py-2 rounded-full font-semibold"
+        >
+          Fresh & Tasty
+        </span>
+      </section>
+
+      <!-- Menu Items -->
+      <section id="menuContainer" class="space-y-7"></section>
+
+      <!-- Shopping Cart -->
+      <section
+        id="cartSection"
+        class="mt-10 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold">🛒 Your Order</h2>
+
+          <button
+            id="clearCartBtn"
+            onclick="clearCart()"
+            class="text-xs font-semibold text-red-500"
+          >
+            Clear Cart
+          </button>
+        </div>
+
+        <div id="cartItems">
+          <div class="text-center py-8">
+            <div class="text-4xl mb-2">🍽️</div>
+            <p class="font-semibold text-gray-500 text-sm">
+              Your cart is empty
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Add some delicious food!</p>
+          </div>
+        </div>
+
+        <div
+          id="cartTotalContainer"
+          class="hidden border-t border-dashed border-gray-200 mt-4 pt-4"
+        >
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-500">Subtotal</span>
+            <span id="cartSubtotal" class="font-semibold">₹0</span>
+          </div>
+
+          <div class="flex justify-between text-lg font-extrabold">
+            <span>Total Amount</span>
+            <span id="cartTotal" class="text-orange-600">₹0</span>
+          </div>
+        </div>
+
+        <!-- Special Instructions -->
+        <div class="mt-5">
+          <label for="orderNotes" class="block text-sm font-bold mb-2">
+            📝 Special Instructions
+          </label>
+
+          <textarea
+            id="orderNotes"
+            rows="3"
+            maxlength="500"
+            placeholder="Example: Less spicy, no onion, extra pav..."
+            class="w-full resize-none border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+          ></textarea>
+
+          <p class="text-xs text-gray-400 mt-1">
+            Let us know if you have any special requests.
+          </p>
+        </div>
+
+        <!-- WhatsApp Order Button -->
+        <button
+          id="orderButton"
+          onclick="placeOrder()"
+          disabled
+          class="w-full mt-5 bg-gray-300 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 text-base disabled:cursor-not-allowed transition-all"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M20.52 3.48A11.87 11.87 0 0 0 12.05 0C5.45 0 .08 5.36.08 11.96c0 2.1.55 4.15 1.59 5.95L0 24l6.24-1.64a11.94 11.94 0 0 0 5.8 1.48h.01c6.59 0 11.96-5.36 11.96-11.96 0-3.2-1.24-6.21-3.49-8.4zM12.05 21.8a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.52-5.25c0-5.47 4.45-9.91 9.92-9.91 2.65 0 5.14 1.03 7.01 2.91a9.85 9.85 0 0 1 2.91 7.01c0 5.47-4.45 9.83-9.96 9.83zm5.45-7.4c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.51-1.79-1.69-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.48 1.69.61.71.22 1.36.19 1.87.11.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35z"
+            />
+          </svg>
+
+          Order via WhatsApp
+        </button>
+
+        <p class="text-center text-xs text-gray-400 mt-3">
+          Your order will be sent directly to our restaurant.
+        </p>
+      </section>
+
+      <!-- Footer -->
+      <footer class="text-center mt-10">
+        <div class="text-2xl mb-2">🍛</div>
+
+        <p class="font-bold text-gray-700" id="footerRestaurantName">
+          Patil Misal Counter
+        </p>
+
+        <p class="text-xs text-gray-400 mt-1">
+          Thank you for dining with us ❤️
+        </p>
+
+        <p class="text-xs text-gray-300 mt-3">Fresh Food • Authentic Taste</p>
+      </footer>
+    </main>
+
+    <!-- ==========================================
+       STICKY BOTTOM CART BAR
+  =========================================== -->
+    <div
+      id="bottomBar"
+      class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-[0_-4px_15px_rgba(0,0,0,0.08)] bottom-bar"
+    >
+      <div class="max-w-3xl mx-auto px-4 py-3">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs text-gray-500">
+              <span id="bottomItemCount">0</span> items in your cart
+            </p>
+
+            <p id="bottomTotal" class="text-xl font-extrabold text-gray-900">
+              ₹0
+            </p>
+          </div>
+
+          <button
+            onclick="scrollToCart()"
+            class="bg-orange-600 hover:bg-orange-700 active:scale-95 text-white font-bold px-6 py-3 rounded-xl text-sm flex items-center gap-2 transition-all"
+          >
+            View Cart
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div
+      id="successToast"
+      class="hidden fixed bottom-24 left-4 right-4 z-[60] max-w-md mx-auto bg-green-600 text-white rounded-xl shadow-lg p-4 success-toast"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">✅</span>
+        <div>
+          <p class="font-bold text-sm">WhatsApp order ready!</p>
+          <p class="text-xs text-green-100 mt-1">
+            Complete sending your order in WhatsApp.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       JAVASCRIPT
+       EDIT CONFIG AND MENU DATA BELOW
+  =========================================== -->
+
+    <script>
+      /* ==========================================
+       1. RESTAURANT CONFIGURATION
+       Change these values for your restaurant.
+    =========================================== */
+
+      const CONFIG = {
+        restaurantName: "Patil Misal Counter",
+
+        whatsappNumber: "919876543210", // Include country code, without +
+
+        upiId: "patilmisal@upi", // Optional: Leave empty to hide UPI details
+
+        currency: "₹",
+      };
+
+      /* ==========================================
+       2. MENU DATA
+       Add, remove or edit categories and items.
+
+       Each item:
+       name: Item name
+       price: Price in INR
+       description: Optional short description
+
+       Add more categories using the same format.
+    =========================================== */
+
+      const MENU = [
+        {
+          category: "Misal & Pav",
+          emoji: "🍲",
+          items: [
+            {
+              id: 1,
+              name: "Misal Pav",
+              price: 80,
+              description:
+                "Traditional spicy Kolhapuri misal served with fresh pav.",
+            },
+
+            {
+              id: 2,
+              name: "Special Misal Pav",
+              price: 100,
+              description:
+                "Extra farsan, spicy tarri and special homemade masala.",
+            },
+
+            {
+              id: 3,
+              name: "Jain Misal",
+              price: 90,
+              description:
+                "Delicious Jain-style misal without onion and garlic.",
+            },
+
+            {
+              id: 4,
+              name: "Usal Pav",
+              price: 60,
+              description: "Fresh homemade usal served with buttered pav.",
+            },
+
+            {
+              id: 5,
+              name: "Extra Pav",
+              price: 10,
+              description: "One piece of fresh pav.",
+            },
+          ],
+        },
+
+        {
+          category: "Breakfast & Snacks",
+          emoji: "🥘",
+          items: [
+            {
+              id: 6,
+              name: "Vada Pav",
+              price: 20,
+              description: "Mumbai-style batata vada with chutneys.",
+            },
+
+            {
+              id: 7,
+              name: "Samosa Pav",
+              price: 30,
+              description: "Crispy samosa served inside soft pav.",
+            },
+
+            {
+              id: 8,
+              name: "Kanda Poha",
+              price: 35,
+              description: "Traditional Maharashtrian poha with peanuts.",
+            },
+
+            {
+              id: 9,
+              name: "Kanda Bhaji",
+              price: 50,
+              description: "Crispy onion fritters served hot.",
+            },
+
+            {
+              id: 10,
+              name: "Sabudana Khichdi",
+              price: 60,
+              description: "Maharashtrian fasting special with peanuts.",
+            },
+          ],
+        },
+
+        {
+          category: "Maharashtrian Thali",
+          emoji: "🍛",
+          items: [
+            {
+              id: 11,
+              name: "Pithla Bhakri",
+              price: 100,
+              description: "Traditional pithla with fresh jowar bhakri.",
+            },
+
+            {
+              id: 12,
+              name: "Zunka Bhakri",
+              price: 90,
+              description: "Authentic zunka served with bhakri and thecha.",
+            },
+
+            {
+              id: 13,
+              name: "Mini Maharashtrian Thali",
+              price: 130,
+              description: "Chapati, bhaji, dal, rice, pickle and salad.",
+            },
+
+            {
+              id: 14,
+              name: "Special Maharashtrian Thali",
+              price: 180,
+              description: "Full traditional meal with seasonal specialities.",
+            },
+
+            {
+              id: 15,
+              name: "Vangyache Bharit",
+              price: 80,
+              description: "Smoky roasted brinjal preparation.",
+            },
+          ],
+        },
+
+        {
+          category: "Drinks",
+          emoji: "🥤",
+          items: [
+            {
+              id: 16,
+              name: "Solkadhi",
+              price: 40,
+              description: "Refreshing kokum and coconut milk drink.",
+            },
+
+            {
+              id: 17,
+              name: "Taak",
+              price: 25,
+              description: "Fresh homemade spiced buttermilk.",
+            },
+
+            {
+              id: 18,
+              name: "Masala Chaas",
+              price: 30,
+              description: "Chilled buttermilk with traditional spices.",
+            },
+
+            {
+              id: 19,
+              name: "Tea",
+              price: 15,
+              description: "Freshly prepared Indian masala chai.",
+            },
+
+            {
+              id: 20,
+              name: "Cold Drink",
+              price: 30,
+              description: "Chilled soft drink.",
+            },
+          ],
+        },
+
+        {
+          category: "Extras",
+          emoji: "🌶️",
+          items: [
+            {
+              id: 21,
+              name: "Extra Tarri",
+              price: 20,
+              description: "Extra spicy misal tarri.",
+            },
+
+            {
+              id: 22,
+              name: "Extra Farsan",
+              price: 20,
+              description: "Crunchy farsan topping.",
+            },
+
+            {
+              id: 23,
+              name: "Thecha",
+              price: 20,
+              description:
+                "Traditional spicy Maharashtrian green chilli thecha.",
+            },
+
+            {
+              id: 24,
+              name: "Papad",
+              price: 15,
+              description: "Roasted crispy papad.",
+            },
+          ],
+        },
+      ];
+
+      /* ==========================================
+       3. APPLICATION STATE
+    =========================================== */
+
+      let cart = {};
+
+      let activeCategory = "All";
+
+      let searchQuery = "";
+
+      /* ==========================================
+       4. TABLE NUMBER DETECTION
+
+       Example:
+       restaurant.com/?table=5
+
+       If table exists in URL, customer cannot
+       change it manually.
+    =========================================== */
+
+      const urlParams = new URLSearchParams(window.location.search);
+
+      const urlTable = urlParams.get("table");
+
+      const tableInput = document.getElementById("tableNumber");
+
+      const tableStatus = document.getElementById("tableStatus");
+
+      const tableInputContainer = document.getElementById(
+        "tableInputContainer",
+      );
+
+      let lockedTableNumber = null;
+
+      if (urlTable && /^[1-9]\d{0,2}$/.test(urlTable)) {
+        lockedTableNumber = urlTable;
+
+        tableInput.value = urlTable;
+
+        tableInput.readOnly = true;
+
+        tableInput.classList.add("bg-gray-100", "text-gray-500");
+
+        tableInputContainer.classList.add("hidden");
+
+        tableStatus.textContent = "Table " + urlTable;
+      } else {
+        tableInput.addEventListener("input", function () {
+          const value = this.value.trim();
+
+          if (/^[1-9]\d{0,2}$/.test(value)) {
+            tableStatus.textContent = "Table " + value;
+          } else {
+            tableStatus.textContent = "Enter table number";
+          }
+
+          updateCart();
+        });
+      }
+
+      function getTableNumber() {
+        if (lockedTableNumber) {
+          return lockedTableNumber;
+        }
+
+        const value = tableInput.value.trim();
+
+        if (/^[1-9]\d{0,2}$/.test(value)) {
+          return value;
+        }
+
+        return null;
+      }
+
+      /* ==========================================
+       5. RESTAURANT INITIALIZATION
+    =========================================== */
+
+      document.getElementById("restaurantName").textContent =
+        CONFIG.restaurantName;
+
+      document.getElementById("footerRestaurantName").textContent =
+        CONFIG.restaurantName;
+
+      document.title = CONFIG.restaurantName + " | Digital Menu";
+
+      /* ==========================================
+       6. CATEGORY RENDERING
+    =========================================== */
+
+      function renderCategories() {
+        const container = document.getElementById("categoryContainer");
+
+        const categories = ["All", ...MENU.map((item) => item.category)];
+
+        container.innerHTML = categories
+          .map((category) => {
+            const categoryData = MENU.find(
+              (item) => item.category === category,
+            );
+
+            const emoji = category === "All" ? "🍽️" : categoryData.emoji;
+
+            return `
+          <button
+            class="category-btn border border-gray-200 bg-white text-gray-600 px-4 py-2 rounded-full text-sm font-semibold ${activeCategory === category ? "active" : ""}"
+            onclick="selectCategory('${category}')"
+          >
+            ${emoji} ${category}
+          </button>
+        `;
+          })
+          .join("");
+      }
+
+      function selectCategory(category) {
+        activeCategory = category;
+
+        renderCategories();
+
+        renderMenu();
+      }
+
+      /* ==========================================
+       7. MENU RENDERING
+    =========================================== */
+
+      function renderMenu() {
+        const container = document.getElementById("menuContainer");
+
+        let html = "";
+
+        const filteredCategories = MENU.filter((category) => {
+          if (
+            activeCategory !== "All" &&
+            activeCategory !== category.category
+          ) {
+            return false;
+          }
+
+          return category.items.some((item) => {
+            const matchesSearch =
+              item.name.toLowerCase().includes(searchQuery) ||
+              (item.description || "").toLowerCase().includes(searchQuery);
+
+            return matchesSearch;
+          });
+        });
+
+        if (filteredCategories.length === 0) {
+          container.innerHTML = `
+          <div class="bg-white rounded-xl p-8 text-center">
+            <div class="text-4xl mb-3">🔍</div>
+            <p class="font-bold text-gray-700">No items found</p>
+            <p class="text-sm text-gray-400 mt-1">Try another search.</p>
+          </div>
+        `;
+
+          return;
+        }
+
+        filteredCategories.forEach((category) => {
+          const visibleItems = category.items.filter((item) => {
+            return (
+              item.name.toLowerCase().includes(searchQuery) ||
+              (item.description || "").toLowerCase().includes(searchQuery)
+            );
+          });
+
+          if (visibleItems.length === 0) return;
+
+          html += `
+
+          <div>
+
+            <div class="flex items-center gap-2 mb-3">
+
+              <span class="text-2xl">${category.emoji}</span>
+
+              <h3 class="font-extrabold text-gray-800 text-lg">
+                ${category.category}
+              </h3>
+
+              <span class="text-xs text-gray-400">
+                (${visibleItems.length})
+              </span>
+
+            </div>
+
+            <div class="space-y-3">
+
+        `;
+
+          visibleItems.forEach((item) => {
+            const quantity = cart[item.id] || 0;
+
+            html += `
+
+            <div class="food-card bg-white border border-gray-100 rounded-xl p-4 shadow-sm flex items-center justify-between gap-3">
+
+              <div class="flex-1 min-w-0">
+
+                <h4 class="font-bold text-gray-900 text-base">
+                  ${escapeHTML(item.name)}
+                </h4>
+
+                ${
+                  item.description
+                    ? `
+                  <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                    ${escapeHTML(item.description)}
+                  </p>
+                `
+                    : ""
+                }
+
+                <p class="font-extrabold text-orange-600 mt-2">
+                  ${CONFIG.currency}${item.price}
+                </p>
+
+              </div>
+
+
+              <div class="shrink-0">
+
+                ${
+                  quantity === 0
+                    ? `
+
+                  <button
+                    onclick="changeQuantity(${item.id}, 1)"
+                    class="bg-orange-600 hover:bg-orange-700 active:scale-95 text-white px-5 py-2 rounded-lg font-bold text-sm transition-all"
+                  >
+                    + Add
+                  </button>
+
+                `
+                    : `
+
+                  <div class="flex items-center gap-2 bg-orange-50 p-1 rounded-xl">
+
+                    <button
+                      onclick="changeQuantity(${item.id}, -1)"
+                      class="quantity-btn"
+                      aria-label="Decrease ${escapeHTML(item.name)} quantity"
+                    >
+                      −
+                    </button>
+
+                    <span class="font-extrabold text-gray-800 w-5 text-center">
+                      ${quantity}
+                    </span>
+
+                    <button
+                      onclick="changeQuantity(${item.id}, 1)"
+                      class="quantity-btn"
+                      aria-label="Increase ${escapeHTML(item.name)} quantity"
+                    >
+                      +
+                    </button>
+
+                  </div>
+
+                `
+                }
+
+              </div>
+
+            </div>
+
+          `;
+          });
+
+          html += `
+
+            </div>
+
+          </div>
+
+        `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      /* ==========================================
+       8. SEARCH
+    =========================================== */
+
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", function () {
+          searchQuery = this.value.toLowerCase().trim();
+
+          renderMenu();
+        });
+
+      /* ==========================================
+       9. QUANTITY MANAGEMENT
+    =========================================== */
+
+      function changeQuantity(itemId, change) {
+        const currentQuantity = cart[itemId] || 0;
+
+        const newQuantity = currentQuantity + change;
+
+        if (newQuantity <= 0) {
+          delete cart[itemId];
+        } else {
+          cart[itemId] = newQuantity;
+        }
+
+        renderMenu();
+
+        updateCart();
+      }
+
+      /* ==========================================
+       10. CART CALCULATIONS
+    =========================================== */
+
+      function getCartDetails() {
+        const items = [];
+
+        let totalItems = 0;
+
+        let totalAmount = 0;
+
+        MENU.forEach((category) => {
+          category.items.forEach((item) => {
+            const quantity = cart[item.id] || 0;
+
+            if (quantity > 0) {
+              const subtotal = item.price * quantity;
+
+              items.push({
+                ...item,
+                quantity,
+                subtotal,
+              });
+
+              totalItems += quantity;
+
+              totalAmount += subtotal;
+            }
+          });
+        });
+
+        return {
+          items,
+          totalItems,
+          totalAmount,
+        };
+      }
+
+      /* ==========================================
+       11. CART DISPLAY
+    =========================================== */
+
+      function updateCart() {
+        const { items, totalItems, totalAmount } = getCartDetails();
+
+        const cartItemsContainer = document.getElementById("cartItems");
+
+        const totalContainer = document.getElementById("cartTotalContainer");
+
+        const orderButton = document.getElementById("orderButton");
+
+        if (items.length === 0) {
+          cartItemsContainer.innerHTML = `
+
+          <div class="text-center py-8">
+
+            <div class="text-4xl mb-2">🍽️</div>
+
+            <p class="font-semibold text-gray-500 text-sm">
+              Your cart is empty
+            </p>
+
+            <p class="text-xs text-gray-400 mt-1">
+              Add some delicious food!
+            </p>
+
+          </div>
+
+        `;
+
+          totalContainer.classList.add("hidden");
+        } else {
+          let html = "";
+
+          items.forEach((item) => {
+            html += `
+
+            <div class="flex items-center justify-between gap-3 py-3 border-b border-gray-100 last:border-0">
+
+              <div class="flex-1 min-w-0">
+
+                <p class="font-bold text-sm text-gray-800">
+                  ${escapeHTML(item.name)}
+                </p>
+
+                <p class="text-xs text-gray-400 mt-1">
+                  ${CONFIG.currency}${item.price} × ${item.quantity}
+                </p>
+
+              </div>
+
+              <div class="flex items-center gap-3">
+
+                <span class="font-bold text-sm whitespace-nowrap">
+                  ${CONFIG.currency}${item.subtotal}
+                </span>
+
+                <button
+                  onclick="changeQuantity(${item.id}, -1)"
+                  class="text-red-400 text-lg font-bold p-1"
+                  aria-label="Remove one ${escapeHTML(item.name)}"
+                >
+                  ✕
+                </button>
+
+              </div>
+
+            </div>
+
+          `;
+          });
+
+          cartItemsContainer.innerHTML = html;
+
+          totalContainer.classList.remove("hidden");
+        }
+
+        document.getElementById("cartSubtotal").textContent =
+          CONFIG.currency + totalAmount;
+
+        document.getElementById("cartTotal").textContent =
+          CONFIG.currency + totalAmount;
+
+        // Sticky bottom bar
+        document.getElementById("bottomItemCount").textContent = totalItems;
+
+        document.getElementById("bottomTotal").textContent =
+          CONFIG.currency + totalAmount;
+
+        // Enable ordering only if cart and table number are valid.
+        const canOrder = totalItems > 0 && getTableNumber() !== null;
+
+        orderButton.disabled = !canOrder;
+
+        if (canOrder) {
+          orderButton.classList.remove("bg-gray-300");
+
+          orderButton.classList.add(
+            "bg-green-600",
+            "hover:bg-green-700",
+            "active:scale-[0.98]",
+          );
+        } else {
+          orderButton.classList.add("bg-gray-300");
+
+          orderButton.classList.remove(
+            "bg-green-600",
+            "hover:bg-green-700",
+            "active:scale-[0.98]",
+          );
+        }
+
+        document.getElementById("clearCartBtn").style.visibility =
+          items.length > 0 ? "visible" : "hidden";
+      }
+
+      /* ==========================================
+       12. CLEAR CART
+    =========================================== */
+
+      function clearCart() {
+        cart = {};
+
+        renderMenu();
+
+        updateCart();
+      }
+
+      /* ==========================================
+       13. WHATSAPP ORDER MESSAGE
+
+       Creates a clean WhatsApp order message.
+
+       Example:
+
+       New Order - Table 5
+
+       • 2 × Misal Pav - ₹160
+
+       Total: ₹160
+
+       Notes: Less spicy please
+
+       Pay via UPI: patilmisal@upi
+
+       Please confirm.
+    =========================================== */
+
+      function placeOrder() {
+        const tableNumber = getTableNumber();
+
+        const { items, totalItems, totalAmount } = getCartDetails();
+
+        if (!tableNumber || totalItems === 0) {
+          return;
+        }
+
+        // Validate WhatsApp number.
+        const whatsappNumber = CONFIG.whatsappNumber.replace(/\D/g, "");
+
+        if (!/^\d{10,15}$/.test(whatsappNumber)) {
+          alert("Please configure a valid WhatsApp number in CONFIG.");
+
+          return;
+        }
+
+        // Start building the order message.
+        let message = "";
+
+        message += `New Order - Table ${tableNumber}\n\n`;
+
+        // Add every selected menu item.
+        items.forEach((item) => {
+          message += `• ${item.quantity} × ${item.name} - ${CONFIG.currency}${item.subtotal}\n\n`;
+        });
+
+        // Add total.
+        message += `Total: ${CONFIG.currency}${totalAmount}\n`;
+
+        // Add special instructions if provided.
+        const notes = document.getElementById("orderNotes").value.trim();
+
+        if (notes) {
+          message += `\nNotes: ${notes}\n`;
+        }
+
+        // Add UPI details if configured.
+        if (CONFIG.upiId && CONFIG.upiId.trim() !== "") {
+          message += `\nPay via UPI: ${CONFIG.upiId.trim()}\n`;
+        }
+
+        message += "\nPlease confirm.";
+
+        // Properly encode all special characters.
+        const encodedMessage = encodeURIComponent(message);
+
+        // Generate WhatsApp URL.
+        const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+
+        // Open WhatsApp.
+        const whatsappWindow = window.open(
+          whatsappURL,
+          "_blank",
+          "noopener,noreferrer",
+        );
+
+        // Fallback for browsers that block new tabs.
+        if (!whatsappWindow) {
+          window.location.href = whatsappURL;
+        }
+
+        // Show success notification.
+        showSuccessToast();
+      }
+
+      /* ==========================================
+       14. SUCCESS TOAST
+    =========================================== */
+
+      let toastTimeout;
+
+      function showSuccessToast() {
+        const toast = document.getElementById("successToast");
+
+        toast.classList.remove("hidden");
+
+        clearTimeout(toastTimeout);
+
+        toastTimeout = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 4000);
+      }
+
+      /* ==========================================
+       15. SCROLL TO CART
+    =========================================== */
+
+      function scrollToCart() {
+        document.getElementById("cartSection").scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+
+      /* ==========================================
+       16. HTML ESCAPING
+
+       Prevents menu text from being interpreted
+       as HTML when dynamically rendering items.
+    =========================================== */
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+          const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;",
+          };
+
+          return entities[character];
+        });
+      }
+
+      /* ==========================================
+       17. INITIALIZE APPLICATION
+    =========================================== */
+
+      renderCategories();
+
+      renderMenu();
+
+      updateCart();
+    </script>
+  </body>
+</html>
